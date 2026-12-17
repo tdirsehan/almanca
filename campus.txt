@@ -1,0 +1,80 @@
+Mein Name ist Anna.|Benim adım Anna.|Anna ismini A–N–N–A olarak hecele. Sonra kendi adını hecele.
+Guten Morgen, willkommen im Kurs!|Günaydın, derse hoş geldiniz!|Sabah dersinin açılışını yap ve dersin sonunda vedalaş.
+Wir sind hier.|Biz buradayız.|İki kişilik ekibin adına konuş. Sonra kendin için “Ich bin hier” de.
+Ich lehre Marketing.|Pazarlama dersi veriyorum.|lehren öğretmek, lernen öğrenmektir. Hangi dersi verdiğini ve hangi dili öğrendiğini söyle.
+Ich habe heute einen Kurs.|Bugün bir dersim var.|Heute bugün demektir. Bugün dersin olup olmadığını söyle.
+Das ist die Studie.|Bu, araştırma.|Bir raporu gösterir gibi “Das ist die Studie” de. Sonra kitap için tekrarla.
+Wie geht es Ihnen?|Nasılsınız?|Bir konferansta yeni tanıştığın bir meslektaşına resmî hitap et.
+Wir sind zehn Personen.|On kişiyiz.|Toplantıdaki kişi sayısını ondan beşe indirip cümleyi tekrarla.
+Das Seminar ist am Freitag.|Seminer cuma günü.|Semineri pazartesiye taşı ve cümleyi yeniden kur.
+Das sind zwei Bücher.|Bunlar iki kitap.|İki ders kitabı göster. Sonra tek kitap göstererek cümleyi değiştir.
+Ich spreche Englisch und etwas Deutsch.|İngilizce ve biraz Almanca konuşuyorum.|Uluslararası bir öğrenciye hangi dillerde konuşabildiğini söyle.
+Ich arbeite an der Universität.|Üniversitede çalışıyorum.|Bir kongrede mesleğini ve iş yerini iki kısa cümleyle belirt.
+Heute ist kein Seminar.|Bugün seminer yok.|Bir öğrencine seminerin bugün olmadığını bildir.
+Die Vorlesung beginnt um zehn.|Ders saat onda başlıyor.|Bir dersin gerçek başlangıç saatini söyle.
+Ich brauche einen Stift.|Bir kaleme ihtiyacım var.|Bir öğrenciye kaleme ve kitaba ihtiyacın olduğunu söyle.
+Ich gebe dem Studenten das Buch.|Kitabı erkek öğrenciye veriyorum.|Kitap yerine kalem ver. den Stift kullan.
+Ich habe die Studie gelesen.|Araştırmayı okudum.|Dün ne okuduğunu söyle. Cümleye gestern ekle.
+Können Sie das bitte wiederholen?|Lütfen bunu tekrar edebilir misiniz?|Konferansta anlamadığın bir cümleyi kibarca tekrar ettir.
+Der Hörsaal ist neben der Bibliothek.|Amfi kütüphanenin yanında.|Bir değişim öğrencisine amfinin yerini söyle.
+Ich komme aus der Türkei und lehre Marketing.|Türkiye’den geliyorum ve pazarlama dersi veriyorum.|Tanışma konuşması yap. Adın, mesleğin, ülken ve ders günün yer alsın.
+Nach dem Kurs bereite ich mich auf die Sitzung vor.|Dersten sonra toplantıya hazırlanıyorum.|Bir iş gününü sabah, öğle ve akşam olarak anlat.
+Ich suche ein Zimmer in der Nähe der Universität.|Üniversiteye yakın bir oda arıyorum.|Misafir öğretim üyesi olarak ev sahibine iki soru sor.
+Legen Sie die Fragebögen bitte auf den Tisch.|Lütfen anket formlarını masaya bırakın.|Sınıfa formları nereye bırakacaklarını anlat.
+Wie viel kosten fünf Exemplare?|Beş nüsha ne kadar tutuyor?|Bir makalenin beş ve on kopyasının ücretini sor.
+Für unsere Gäste hätte ich gern drei Kaffee.|Misafirlerimiz için üç kahve rica ediyorum.|İki konuğun farklı içecek siparişlerini ilet.
+An welcher Haltestelle muss ich aussteigen?|Hangi durakta inmeliyim?|Kongre merkezine yol tarifi iste. Aktarma sorusu ekle.
+Könnten Sie mir die Buchung per E-Mail bestätigen?|Rezervasyonu e-postayla onaylar mısınız?|Fatura ve rezervasyon onayı iste.
+Die Sprechstunde fällt aus, weil ich krank bin.|Hasta olduğum için öğrenci görüşme saatim iptal.|Öğrencilere yeni bir görüşme zamanı öner.
+Hätten Sie nach dem Vortrag Zeit für einen Kaffee?|Sunumdan sonra kahve için vaktiniz olur mu?|Konuk araştırmacıyı davet et. İlk saati reddederse başka bir saat öner.
+Am Wochenende habe ich einen Artikel geschrieben.|Hafta sonu bir makale yazdım.|Yazdığın bir çalışmayı iki kısa cümleyle anlat.
+Die neue Kollegin forscht zum Konsumverhalten.|Yeni kadın meslektaşımız tüketici davranışını araştırıyor.|Yeni bir ekip üyesinin araştırma alanını tanıt.
+Bitte senden Sie mir die aktuelle Fassung.|Lütfen bana güncel sürümü gönderin.|Bir öğrenciden tezinin son sürümünü ve eklerini iste.
+Ich rufe wegen des Austauschprogramms an.|Değişim programı hakkında arıyorum.|Program sorumlusuyla telefonda görüşmek istediğini söyle.
+Können wir die Prüfung auf Montag verschieben?|Sınavı pazartesiye erteleyebilir miyiz?|Bir sınav tarihi değişikliğini gerekçelendir.
+Anbei finden Sie den Stundenplan.|Ders programını ekte bulabilirsiniz.|Bir öğrenciye ders programını ileten kısa bir e-posta yaz.
+Ich habe gehört, dass der Raum belegt ist.|Salonun dolu olduğunu duydum.|Başka bir toplantı odası talep et.
+Wenn Sie Fragen haben, schreiben Sie mir bitte.|Sorunuz varsa lütfen bana yazın.|Ders sonunda soru sormak isteyenlere iki iletişim seçeneği ver.
+Der zweite Kurs ist kürzer als der erste.|İkinci kurs birinciden daha kısa.|İki dersin süresini ve zorluğunu karşılaştır.
+Wir reisen nach Berlin, um Partner zu treffen.|Ortaklarımızla görüşmek için Berlin’e gidiyoruz.|Konferansa gitmek için iki amaç belirt.
+Ich stelle Ihnen gleich unser Programm vor.|Birazdan size programımızı tanıtacağım.|Konuk heyeti karşıla, programı anlat ve görüşmeye davet et.
+Ich betreue seit mehreren Jahren Abschlussarbeiten.|Birkaç yıldır bitirme tezleri yönetiyorum.|Danışmanlık deneyimini bir örnekle açıkla.
+Meine Stärke liegt in der Analyse von Kundendaten.|Güçlü yönüm müşteri verilerini analiz etmek.|Bir araştırma ekibine nasıl katkı sunabileceğini anlat.
+Als Nächstes besprechen wir die Prüfungsordnung.|Sırada sınav yönetmeliğini görüşeceğiz.|Bir bölüm toplantısının üç maddelik gündemini sun.
+Könnten Sie erklären, wie die Stichprobe ausgewählt wurde?|Örneklemin nasıl seçildiğini açıklayabilir misiniz?|Tez savunmasında doğrudan bir soruyu dolaylı ve kibar hâle getir.
+Die Antworten werden vor der Analyse anonymisiert.|Yanıtlar analizden önce anonimleştirilir.|Bir anketin veri toplama sürecini edilgen cümlelerle açıkla.
+Die Rücklaufquote ist niedrig, deshalb verlängern wir die Befragung.|Geri dönüş oranı düşük, bu nedenle anket süresini uzatıyoruz.|Ortak yazara gecikmeyi bildir ve yeni takvim öner.
+Ich verstehe Ihre Bedenken bezüglich der Bewertung.|Değerlendirmeyle ilgili kaygılarınızı anlıyorum.|Notuna itiraz eden öğrenciye ölçütleri ve inceleme sürecini anlat.
+Die Erhebung ist abgeschlossen, die Analyse steht noch aus.|Veri toplama tamamlandı, analiz henüz yapılmadı.|Projenin ara raporunu bir dakikada sun.
+Ich teile die Daten, damit Sie die Ergebnisse prüfen können.|Sonuçları kontrol edebilmeniz için verileri paylaşıyorum.|Ortak yazardan bir tabloyu doğrulamasını iste.
+Als der Flug ausfiel, musste ich den Vortrag online halten.|Uçuş iptal olunca sunumu çevrimiçi yapmak zorunda kaldım.|Konferans düzenleyicisine son dakika planını anlat.
+Ich würde Ihnen empfehlen, die Fragestellung einzugrenzen.|Araştırma sorunuzu daraltmanızı öneririm.|Tez öğrencisine konu sınırlandırmayı bir örnekle açıkla.
+Obwohl die Theorie passt, fehlen uns noch Daten.|Teori uygun olsa da hâlâ veri eksiğimiz var.|Bir araştırma önerisine yapıcı eleştiri getir.
+Unsere Zielgruppe besteht vor allem aus jungen Berufstätigen.|Hedef kitlemiz ağırlıklı olarak genç çalışanlardan oluşuyor.|Bu grup için bir pazarlama kanalı seçip gerekçelendir.
+Wie häufig nutzen Sie mobile Zahlungsdienste?|Mobil ödeme hizmetlerini ne sıklıkta kullanıyorsunuz?|Katılımcıyı yönlendirmeyen bir takip sorusu sor.
+Die Zufriedenheit ist um zwei Punkte gestiegen.|Memnuniyet iki puan arttı.|Bir ölçek üzerindeki değişimi yüzde artıştan ayırarak anlat.
+Heute stelle ich die Ergebnisse unserer Studie vor.|Bugün araştırmamızın sonuçlarını sunuyorum.|Bir akademik sunuma başla ve dinleyiciye akışı anlat.
+Die Methode ist klar, aber die Auswahl der Fälle bleibt unklar.|Yöntem açık ancak vakaların seçimi belirsiz kalıyor.|Yazara eksik bilgiyi kibarca belirt ve somut öneri ver.
+Können alle die Tabelle auf dem Bildschirm sehen?|Ekrandaki tabloyu herkes görebiliyor mu?|Uzaktan derste tablonun iki sütununu anlat.
+Wir haben vereinbart, den Fragebogen bis Freitag zu überarbeiten.|Anketi cumaya kadar gözden geçirmeyi kararlaştırdık.|Toplantı sonunda görevlerin dağılımını teyit et.
+Die Ergebnisse sprechen für einen weiteren Test.|Sonuçlar yeni bir testi destekliyor.|Bir pilot uygulamanın sonuçlarını sun ve yeni test için destek iste.
+Wie rechtfertigen Sie diese Priorität gegenüber dem Vorstand?|Bu önceliği yönetim kuruluna nasıl gerekçelendirirsiniz?|Yöneticiden gelen bu soruyu somut bir ölçütle yanıtla.
+Was spricht gegen einen sofortigen Markteintritt?|Hemen pazara girmemek için ne gibi gerekçeler var?|İtiraza iki risk ve ölçülebilir bir eşikle yanıt ver.
+Könnte die Wirkung auch in umgekehrter Richtung verlaufen?|Etki ters yönde de gerçekleşebilir mi?|Bir hakemin ters nedensellik itirazına yanıt ver.
+Welche Gruppen werden durch das Verfahren systematisch ausgeschlossen?|Yöntem hangi grupları sistematik olarak dışlıyor?|Bir örnekleme yöntemini açıklayıp sınırlarını savun.
+Warum sinkt die Marge trotz steigender Nachfrage?|Artan talebe rağmen marj neden düşüyor?|İki alternatif açıklama ve bunları ayıracak bir veri öner.
+Wie empfindlich reagiert das Modell auf veränderte Annahmen?|Model değişen varsayımlara ne kadar duyarlı?|Duyarlılık analizinin sonucunu teknik olmayan bir kitleye aktar.
+Auf welche Ausgaben könnten wir kurzfristig verzichten?|Kısa vadede hangi harcamalardan vazgeçebiliriz?|Eğitim bütçesini koruyarak maliyet düşürmeyi öner.
+Welchen Preis könnten Sie bei einer längeren Laufzeit anbieten?|Daha uzun bir süre için hangi fiyatı sunabilirsiniz?|Bir kurumsal eğitim paketi için süreye bağlı teklif ver.
+Wie gehen wir mit den Nutzungsrechten an den Daten um?|Verilerin kullanım haklarını nasıl ele alacağız?|Bir araştırma ortaklığında kullanım yetkilerini netleştir.
+Wann können wir mit belastbaren Informationen rechnen?|Güvenilir bilgileri ne zaman bekleyebiliriz?|Belirsizlik sürerken abartılı güvence vermeden bilgilendirme yap.
+Wie würden Sie den Vorwurf der Voreingenommenheit entkräften?|Taraflılık eleştirisini nasıl çürütürdünüz?|Bir değerlendirme sürecinin tarafsızlığını ölçütlerle savun.
+Wer entscheidet, falls keine Einigung zustande kommt?|Uzlaşma sağlanamazsa kim karar verir?|Bir kurulda karar süreci öner ve görüş ayrılığını yönet.
+Welche Unterstützung hätten Sie zusätzlich benötigt?|Başka hangi desteğe ihtiyaç duyardınız?|Geciken bir projede ek kaynak talebini geçmişe dönük gerekçelendir.
+Wer trägt die Verantwortung für automatisierte Entscheidungen?|Otomatik kararların sorumluluğunu kim taşır?|Yapay zekâ eğitiminde bir onay mekanizması tasvir et.
+Wie lässt sich diese Werbeaussage unabhängig überprüfen?|Bu reklam iddiası bağımsız olarak nasıl doğrulanabilir?|Bir markanın iddiasını test edecek araştırma öner.
+Wie teilen wir die Kosten der gemeinsamen Erhebung auf?|Ortak veri toplamanın maliyetini nasıl bölüşeceğiz?|Uluslararası proje ortağına şeffaf bir paylaşım modeli öner.
+Welchen Beschluss erwarten Sie heute von uns?|Bugün bizden hangi kararı bekliyorsunuz?|Yönetim kuruluna talebini tek cümlede ifade et ve destekle.
+Was würde Ihre Schlussfolgerung infrage stellen?|Hangi durum çıkarımınızı sorgulatırdı?|Bir tez savunmasında çıkarımının yanlışlanabileceği bir koşul belirt.
+Welche Folgen hätte ein Aufschub um sechs Monate?|Altı aylık bir ertelemenin sonuçları ne olurdu?|Ertelemenin fırsat maliyetini alternatif bir yatırımla karşılaştır.
+Wie würden Sie reagieren, wenn der wichtigste Kunde abspringt?|En önemli müşteri vazgeçerse nasıl yanıt verirsiniz?|Hazırlıksız üç dakika konuş. Alternatif planını savun, itirazı karşıla ve görüşmeyi kapat.
