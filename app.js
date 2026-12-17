@@ -1,6 +1,7 @@
 'use strict';
 const $=s=>document.querySelector(s),app=$('#app'),pop=$('#popup');
 const paths={
+ pause:'M8 5v14M16 5v14',
  map:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15M15 6v15',repeat:'M4 10a8 8 0 0 1 14-3l2 2m0-5v5h-5M20 14a8 8 0 0 1-14 3l-2-2m0 5v-5h5',
  chart:'M4 20V10h3v10z M11 20V4h3v16z M18 20v-7h3v7z',right:'M5 12h14m-6-6 6 6-6 6',left:'M20 12H4m6 6-6-6 6-6',chev:'M9 5l7 7-7 7',
  check:'M4 12l5 5L20 6',lock:'M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5z M12 14v3',
@@ -26,8 +27,149 @@ const storage='rotam.de.1';
 let bridges,data,cuts,active,chosen,session,question,ans='',matched=[],pair=-1,seq=[],tokens=[],correct=null,model='',saving=true,msgTimer;
 let st={progress:{},mistakes:{},stats:skills.map(()=>[0,0]),days:{},goal:30,mute:false,attempts:[],plan:{},run:null};
 try{Object.assign(st,JSON.parse(localStorage.getItem(storage)||'{}'))}catch{saving=false}
-if(st.run?.i===0)st.run=null;
-function save(){try{localStorage.setItem(storage,JSON.stringify(st))}catch{saving=false;toast('Tarayıcı kaydı kapalı. İlerlemem bölümünden yedek alabilirsin.')}}
+if(st.run?.i===0&&!st.run.draft)st.run=null;
+// Progress, unfinished answers and reading positions share a single backup.
+let page=null,scrollJob,restoring=false,stale=false;
+window.addEventListener('storage',e=>{
+ if(e.key!==storage||e.newValue===JSON.stringify(st))return;
+ stale=true;
+ if(!document.hidden)showStale()
+});
+function showStale(){
+ if(!stale)return;
+ stopAudio();stopRecord();
+ box('İlerlemen başka sekmede değişti','<p>Son kayda dönmek için sayfayı yenile. Bu sekme eski kaydı geri yazmayacak.</p>'+next('Son kaydı aç','reload'))
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)showStale()});
+
+function save(){
+ if(stale){saving=false;return}
+ try{localStorage.setItem(storage,JSON.stringify(st));saving=true}
+ catch{saving=false;toast('Tarayıcıya kaydedilemedi. Çıkmadan önce İlerlemem bölümünden yedek al.')}
+}
+const bookId=(kind,n,m=0)=>kind+'-'+n+'-'+m;
+const taskNames=['Ders 1','Ders 2','Sınav','Tekrar'];
+function savedPlaces(){
+ const all=Object.entries(st.places||{}).map(([id,p])=>({
+  id,n:p.n,at:p.at,title:p.kind==='talk'?'Konuşma görevi':'Ders '+(p.m+1)+' · Anlatım'
+ }));
+ const r=st.run;
+ if(r){
+  const index=r.feedback?r.i-1:r.i;
+  all.push({id:'run',n:r.n,at:r.at||0,title:taskNames[r.m]+' · '+(index===r.list.length?'Sonuç':'Soru '+(index+1)+' / '+r.list.length)});
+ }
+ return all.sort((a,b)=>b.at-a.at);
+}
+function resumePanel(places){
+ if(!places.length)return '';
+ return '<section class="lastPlace"><div>'+ic('pause',19)+'<span>Yarım kalan çalışma</span></div>'+
+ places.map(({id,title,n},i)=>btn('<span><b>'+bands[band(n)]+' · Seviye '+(n+1)+' · '+data[n].title+'</b><small>'+title+'</small></span>'+ic('chev',18),'open:'+id,'place')).join('')+'</section>'
+}
+function openPlace(id){
+ if(id==='run')return resume();
+ const p=st.places?.[id];if(!p)return home();
+ if(p.kind==='talk')talk(p.n,p.free);else learn(p.n,p.m)
+}
+function clearPlace(kind,n,m){
+ if(st.places)delete st.places[bookId(kind,n,m)]
+}
+function checkpoint(){
+ if(!page||restoring||stale)return;
+ const p=page;
+ p.at=Date.now();p.y=window.scrollY||0;
+ p.open=[...app.querySelectorAll('details')].map(el=>el.open);
+ if(p.kind==='quiz'){
+  session.at=p.at;
+  Object.assign(p,{ans,seq:[...seq],matched:matched.map(a=>[...a]),pair});
+  if($('#input'))p.caret=$('#input').selectionStart;
+ }else if(p.kind==='talk'){
+  p.draft=$('#draft').value;p.caret=$('#draft').selectionStart;
+  p.ticks=[...app.querySelectorAll('.criterion')].map(el=>el.checked);
+  p.follow=$('#follow')?.textContent||'';
+ }else{
+  const audio=app.querySelector('audio');
+  if(audio&&audio.readyState)p.audio=audio.currentTime
+ }
+ save();
+}
+function restoreView(p){
+ restoring=true;page=p;
+ const y=p.y||0;
+ app.querySelectorAll('details').forEach((el,i)=>el.open=!!p.open?.[i]);
+ if(p.kind==='talk'){
+  const el=$('#draft');el.value=p.draft||'';
+  el.dispatchEvent(new Event('input'));
+  app.querySelectorAll('.criterion').forEach((el,i)=>el.checked=!!p.ticks?.[i]);
+  if($('#follow'))$('#follow').textContent=p.follow||''
+ }
+ const area=$('#input')||$('#draft');
+ if(area&&Number.isInteger(p.caret))area.setSelectionRange(p.caret,p.caret);
+ const audio=app.querySelector('audio');
+ if(audio&&p.audio>0){audio.currentTime=p.audio}
+ restoring=false;
+ if(y>0)window.scrollTo(0,y);
+ checkpoint()
+}
+function openText(kind,n,m=0,free=false){
+ const id=bookId(kind,n,m);
+ st.places??={};
+ const p=st.places[id]??={kind,n,m};
+ p.free=free;restoreView(p)
+}
+function pauseNow(){
+ checkpoint();
+ const spokenView=page?.kind==='talk';
+ if(!saving)return box('Kalıcı kayıt kapalı','<p>Bu sekmede devam edebilirsin. Kapatmadan önce yedek indir.</p>'+btn('Yedek indir','backup','primary')+btn('Rotama dön','home','link'));
+ if(spokenView&&(rec?.state==='recording'||clip)){
+  return box('Ses kaydı saklanmıyor','<p>Yazdığın not ve işaretlediğin ölçütler kaydedildi. Ara verirsen ses kaydın silinecek.</p>'+next('Ara ver ve çık','paused')+btn('Çalışmaya dön','close','link'))
+ }
+ paused()
+}
+function paused(){home();toast('Çalışman kaydedildi. Aynı tarayıcıda kaldığın yerden devam edebilirsin.')}
+function rememberMove(){
+ if(!page)return;
+ const view=page;clearTimeout(scrollJob);
+ scrollJob=setTimeout(()=>{if(view===page)checkpoint()},150)
+}
+window.addEventListener('scroll',rememberMove,{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)checkpoint()});
+app.addEventListener('input',checkpoint);
+app.addEventListener('change',checkpoint);
+app.addEventListener('toggle',checkpoint,true);
+app.addEventListener('timeupdate',rememberMove,true);
+function shuffleSaved(d,arr,avoid=false){
+ if(!Array.isArray(d.order)||d.order.length!==arr.length||new Set(d.order).size!==arr.length||
+  !d.order.every(i=>Number.isInteger(i)&&i>=0&&i<arr.length)){
+  d.order=mix(range(arr.length));
+  if(avoid&&d.order.every((x,i)=>x===i))d.order.reverse()
+ }
+ return d.order.map(i=>arr[i])
+}
+function restoreAnswer(d,k){
+ if(k<=1){
+  const hit=[...app.querySelectorAll('.option')].find(el=>el.lastChild.textContent===d.ans);
+  if(hit){hit.classList.add('active');ans=d.ans;$('#check').disabled=false}
+ }else if(k<4){
+  $('#input').value=d.ans||'';$('#input').dispatchEvent(new Event('input'))
+ }else if(k===4){
+  const valid=x=>[0,1,2].includes(x);
+  for(const [x,y] of d.matched||[]){
+   if(valid(x)&&valid(y)&&!$('#m0'+x).disabled&&!$('#m1'+y).disabled){selectPair(0,x);selectPair(1,y)}
+  }
+  if(valid(d.pair)&&!$('#m0'+d.pair).disabled)selectPair(0,d.pair)
+ }else{
+  seq=Array.isArray(d.seq)?[...new Set(d.seq.filter(i=>Number.isInteger(i)&&tokens[i]))]:[];form()
+ }
+ restoreView(d)
+}
+function validPlaces(x){
+ if(x.run){
+  const s=x.run;
+  if(!s.list.length||s.i>s.list.length||s.m>3||(s.feedback&&(!s.i||typeof s.feedback.ok!=='boolean')))return false;
+  if(s.draft&&(!Array.isArray(s.draft.matched)||s.draft.matched.some(a=>!Array.isArray(a))))return false
+ }
+ return Object.entries(x.places||{}).every(([id,p])=>p&&['talk','learn'].includes(p.kind)&&Number.isInteger(p.n)&&data[p.n]&&[0,1].includes(p.m)&&id===bookId(p.kind,p.n,p.m)&&(!p.draft||typeof p.draft==='string'))
+}
 function toast(s){$('#toast').textContent=s;clearTimeout(msgTimer);msgTimer=setTimeout(()=>$('#toast').textContent='',3600)}
 const level=n=>st.progress[n]||{};
 function here(){let i=range(80).find(n=>!level(n).pass);return i??80}
@@ -42,7 +184,7 @@ function head(tab){
  '<nav>'+tabs.map((t,i)=>btn(ic(['map','repeat','chart'][i])+t+(i===1&&misses().length?'<small>'+misses().length+'</small>':''),['home','review','stats'][i],tab===i?'on':'')).join('')+'</nav><div class="counters">'+btn(ic('fire',24)+streak()+' gün','stats','hot')+btn(ic('bolt',23)+xp()+' XP','stats','energy')+ico(st.mute?'mute':'sound','Bildirim sesini '+(st.mute?'aç':'kapat'),'mute')+'</div></div></header>'
 }
 function paint(html,tab=-1,top=true){
- stopAudio();stopRecord();if(pop.open)pop.close();
+ page=null;clearTimeout(scrollJob);stopAudio();stopRecord();if(pop.open)pop.close();
  app.innerHTML=(tab>=0?head(tab):'')+'<main class="'+(tab<0?'focus':'wrap')+'">'+html+'</main>';
  if(top)window.scrollTo(0,0)
 }
@@ -55,7 +197,7 @@ function statCard(){
  return '<section class="panel goal"><div class="line"><h3>Günlük hedef</h3>'+ico('pen','Günlük hedefi değiştir','goal')+'</div><div class="flex"><div class="ring" style="--done:'+Math.min(360,360*d/st.goal)+'deg">'+ic(d>=st.goal?'check':'target',34)+'</div><div><strong>'+d+' <small>/ '+st.goal+' XP</small></strong><p>'+(d>=st.goal?'Bugünkü hedefin tamam!':st.goal-d+' XP daha kazan.')+'</p></div></div><div class="week">'+range(7).map(i=>{const a=i-6;return '<div class="'+(st.days[day(a)]?'full ':'')+(i===6?'today':'')+'"><i>'+(st.days[day(a)]?ic('check',15):'')+'</i>'+['Pz','Pt','Sa','Ça','Pe','Cu','Ct'][(new Date().getDay()+i+1)%7]+'</div>'}).join('')+'</div></section>'
 }
 function home(b=band(Math.min(here(),79)),top=true){
- chosen=b;const n=Math.min(79,here()),p=level(n),count=here(),cur=data[n],base=b*20;
+ const places=savedPlaces();chosen=b;const n=Math.min(79,here()),p=level(n),count=here(),cur=data[n],base=b*20;
  const k=count===80?'Tüm rota tamamlandı':cur.title;
  const rows=range(20).map(i=>{
   const a=base+i,done=a<count,lock=a>count,open=!done&&!lock;
@@ -64,8 +206,8 @@ function home(b=band(Math.min(here(),79)),top=true){
   return btn('<span class="medal">'+(done?ic('check',24):i===19?ic('cup',23):no(a))+'</span><span class="rowtext"><small>'+(i===19?'BÖLÜM FİNALİ':'SEVİYE '+(a+1))+'</small><b>'+t.title+'</b><span>'+(done?'Sınav · %'+j.high:open?(j.a?1+(j.b?1:0):0)+' / 2 ders · Konuşma · Sınav':'2 ders · Konuşma · Sınav')+'</span></span>'+(lock?ic('lock',19):open?'<span class="go">'+ic('play',18)+'</span>':ic('chev')),'level:'+a,'row '+c);
  }).join('');
  const tip=cur.words[5],word='<section class="panel phrase"><div class="line"><h3>'+ic('school',23)+' Kampüste Almanca</h3></div><div class="line"><strong lang="de">'+tip[0]+'</strong>'+soundBtn(n,5)+'</div><p>'+tip[1]+'</p>'+btn('Sesli pratik yap '+ic('right',17),'lab:'+n,'link')+'</section>';
- const hero='<section class="hero"><div class="eyebrow"><span class="flagDE"></span> '+bands[band(n)]+' · '+labels[band(n)]+' <span> / </span> '+(n+1)+'. seviye</div><h1>'+(count===80?'Geschafft!':count===0&&!xp()?'Hallo!':'Willkommen!')+'</h1><h2>'+k+'</h2><p>'+(count===80?'İş Almancası pratiğine devam et.':p.b?'Konuşma görevini ve sınavı tamamla.':p.a?'Sırada kısa bir diyalog var.':'Dinle, tekrar et ve kendi cümleni kur.')+'</p>'+next(st.run?'Kaldığın yerden':count===80?'Tekrar yap':p.a||p.b?'Devam et':'Derse başla',st.run?'resume':count===80?'review':'start:'+n)+'</section>';
- paint(hero+'<div class="layout"><section><div class="line heading"><h2>Öğrenme rotam</h2><span>'+count+' / 80 seviye</span></div><div class="tabs">'+bands.map((name,i)=>btn(name+' <span>'+labels[i]+'</span>','band:'+i,b===i?'active':'')).join('')+'</div><div class="panel route">'+rows+'</div></section><aside>'+statCard()+word+'<section class="panel"><h3>'+ic('case')+' İş Almancası</h3><p>Her 20 seviyede bir genel sınav ve konuşma görevi var.</p>'+btn('Hedefleri incele '+ic('right',18),'goals','link')+'</section></aside></div>',0,top)
+ const hero='<section class="hero"><div class="eyebrow"><span class="flagDE"></span> '+bands[band(n)]+' · '+labels[band(n)]+' <span> / </span> '+(n+1)+'. seviye</div><h1>'+(count===80?'Geschafft!':count===0&&!xp()?'Hallo!':'Willkommen!')+'</h1><h2>'+k+'</h2><p>'+(count===80?'İş Almancası pratiğine devam et.':p.b?'Konuşma görevini ve sınavı tamamla.':p.a?'Sırada kısa bir diyalog var.':'Dinle, tekrar et ve kendi cümleni kur.')+'</p>'+next(places.length?'Kaldığın yerden devam et':count===80?'Tekrar yap':p.a||p.b?'Devam et':'Derse başla',places.length?'open:'+places[0].id:count===80?'review':'start:'+n)+'</section>';
+ paint(hero+resumePanel(places)+'<div class="layout"><section><div class="line heading"><h2>Öğrenme rotam</h2><span>'+count+' / 80 seviye</span></div><div class="tabs">'+bands.map((name,i)=>btn(name+' <span>'+labels[i]+'</span>','band:'+i,b===i?'active':'')).join('')+'</div><div class="panel route">'+rows+'</div></section><aside>'+statCard()+word+'<section class="panel"><h3>'+ic('case')+' İş Almancası</h3><p>Her 20 seviyede bir genel sınav ve konuşma görevi var.</p>'+btn('Hedefleri incele '+ic('right',18),'goals','link')+'</section></aside></div>',0,top)
  if(b===band(n)&&count>1&&count<80){
  const list=$('.route'),rows=list.querySelectorAll('.row');
  const earlier=Array.from(rows).slice(0,count-base);
@@ -82,12 +224,12 @@ function pickLevel(n){
  box('Seviye '+(n+1),'<h3>'+data[n].title+'</h3>'+actions.map(([icon,t,sub,act,done,on])=>btn(ic(icon,25)+'<span>'+t+'<small>'+sub+'</small></span>'+ic(done?'check':on?'chev':'lock',20),act,'item '+(done?'ok':''),on?'':'disabled')).join('')+(st.run?next('Yarım kalan çalışmaya dön','resume'):''));
 }
 function start(n){const p=level(n);if(!p.a)learn(n,0);else if(!p.b)learn(n,1);else if(!p.talk)talk(n);else exam(n)}
-function topLine(n,title,act='home'){return '<div class="line top">'+ico('left','Geri',act)+'<b>'+bands[band(n)]+' · Seviye '+(n+1)+'</b><span>'+title+'</span></div>'}
+function topLine(n,title,act='home'){return '<div class="line top">'+ico('left','Geri',act)+'<b>'+bands[band(n)]+' · Seviye '+(n+1)+'</b><span>'+title+'</span>'+btn(ic('pause',16)+'Ara ver','pause','pauseBtn')+'</div>'}
 function learn(n,m){
  active=n;const d=data[n];paint(topLine(n,'Ders '+(m+1)+' / 2')+'<article><div class="tag">'+ic(m?'chat':'book')+(m?'Diyalog ve kampüs':'Sözcükler ve kural')+'</div><h1>'+d.title+'</h1><p class="rule">'+(m?'Önce dinle. Ardından metne bakmadan aynı anlamı kendi sözlerinle söyle.':d.rule)+'</p>'+
  range(3).map(i=>{const j=m*3+i,w=d.words[j];return (j===5?'<h3 class="sub">'+ic('school')+' Kampüste Almanca</h3>':'')+'<div class="example">'+soundBtn(n,j)+'<div><b lang="de">'+w[0]+'</b><p>'+w[1]+'</p></div>'+btn('0,75×','audio:'+n+':'+j+':1','slow','aria-label="Yavaş dinle"')+'</div>'}).join('')+
  (m?'<p class="rule">'+d.task+'</p>':n===0?'<details><summary>Alfabeyi dinle ve hecele</summary><p>A B C D E F G · H I J K L M N · O P Q R S T · U V W X Y Z</p><audio controls preload="none" src="alphabet.mp3"></audio><p>M ve N seslerini Mutter (anne) ve Nase (burun) örneklerinde duyacaksın. “P wie Peter”, Peter adındaki P demektir.</p><p>Ä (açık e), Ö (ö), Ü (ü), ß (ss). W Türkçedeki v, J ise y gibi duyulur. “z” genellikle ts okunur. Örneklerdeki büyük harfler isimlerin başladığı yeri gösterir.</p></details>':'')+
- (m?'':'<details class="bridge"><summary>İngilizceyle karşılaştır</summary><p>'+bridges[n]+'</p></details>')+next('Alıştırmalara geç','quiz:'+n+':'+m)+'</article>')
+ (m?'':'<details class="bridge"><summary>İngilizceyle karşılaştır</summary><p>'+bridges[n]+'</p></details>')+next('Alıştırmalara geç','quiz:'+n+':'+m)+'</article>');openText('learn',n,m)
 }
 function exam(n){
  const end=(n+1)%20===0;
@@ -120,32 +262,38 @@ async function audio(n,j,slow,b){
  }catch{delete cache[file];b.classList.remove('playing');if(id===request)toast('Ses yüklenemedi. Bağlantını kontrol edip yeniden dene.')}
 }
 function begin(n,m,list){
- if(st.run?.i===0)st.run=null;
- if(st.run&&st.run.n===n&&st.run.m===m&&m<3)return resume();
- if(st.run)return box('Yarım kalan çalışma','<p>Yeni bir çalışmaya geçersen önceki oturum kapanır. Kazandığın puanlar korunur.</p>'+next('Devam et','resume')+btn('Öncekini kapat ve yeni çalışmaya başla','replace:'+n+':'+m,'link'));
+ if(st.run?.i===0&&!st.run.draft)st.run=null;
+ if(st.run&&st.run.n===n&&st.run.m===m&&m<3){clearPlace('learn',n,m);return resume()}
+ if(st.run)return box('Yarım kalan çalışma','<p>Yeni bir soru setine geçersen önceki setin yarım kalan yanıtları silinir. Kazandığın puanlar korunur.</p>'+next('Devam et','resume')+btn('Öncekini kapat ve yeni çalışmaya başla','replace:'+n+':'+m,'link'));
+ if(m<2)clearPlace('learn',n,m);
  session={n,m,list:list||build(n,m),i:0,ok:0,earned:0,wrong:[]};st.run=session;save();ask()
 }
 function ask(){
- question=session.list[session.i];const {k,n,j}=question,d=data[n],w=d.words[j],s=session;
+ const index=session.feedback?session.i-1:session.i;
+ const draft=session.draft??={kind:'quiz'};
+ draft.kind='quiz';
+ question=session.list[index];const {k,n,j}=question,d=data[n],w=d.words[j],s=session;
  ans='';matched=[];pair=-1;seq=[];correct=null;model=solution(question,data);
  const heading=['Türkçe karşılığını seç.','Metni oku ve soruyu yanıtla.','Almancasını yaz.','Duyduğunu Almanca yaz.','Eşleri bul.','Cümleyi sıraya koy.'][k];
  let html='';
  if(k===0||k===1){
  html=(k===1?'<div class="quote" lang="de">'+d.words.slice(3,5).map(w=>'<p>'+w[0]+'</p>').join('')+'</div><h3>'+d.read[0]+'</h3>':'<div class="prompt" lang="de">'+w[0]+soundBtn(n,j)+'</div>')+
- choices(question,data).map((v,i)=>btn('<i>'+String.fromCharCode(65+i)+'</i>'+v,'choice:'+i,'option')).join('');
+ shuffleSaved(draft,choices(question,data).sort()).map((v,i)=>btn('<i>'+String.fromCharCode(65+i)+'</i>'+v,'choice:'+i,'option')).join('');
  }else if(k===2||k===3){
  html=(k===3?'<div class="track">'+btn(ic('sound',25)+' Dinle','audio:'+n+':'+j+':0','secondary')+btn('0,75× Yavaş','audio:'+n+':'+j+':1','secondary')+'</div>':'<div class="prompt">'+w[1]+'</div>')+
  '<textarea id="input" rows="2" lang="de" spellcheck="false" autocomplete="off" autocorrect="off" placeholder="Almanca yaz…" aria-label="Almanca yanıt"></textarea><div class="letters">'+[...'äöüß'].map((ch,i)=>btn(ch,'letter:'+i,'slow')).join('')+'</div>'+
  (s.m<2?'<details><summary>İpucu</summary><p>'+w[0].split(' ').map(t=>t.slice(0,1)+'…').join(' ')+'</p></details>':'')+'<p class="minor">Örneklerdeki kalıbı kullan. ä, ö, ü, ß yerine ae, oe, ue, ss yazabilirsin.</p>';
  }else if(k===4){
- const order=mix([0,1,2]);if(order.every((x,i)=>x===i))order.reverse();
+ const order=shuffleSaved(draft,[0,1,2],true);
  html='<p>Soldan bir ifade, ardından sağdan karşılığını seç.</p><div class="pairs">'+[[0,1,2],order].map((arr,c)=>'<div>'+arr.map(i=>btn(d.words[i][c],'pair:'+c+':'+i,'option','id="m'+c+i+'"')).join('')+'</div>').join('')+'</div><div id="paired"></div>'+btn('Baştan eşleştir','clear','link');
  }else{
- tokens=mix(w[0].split(' '));if(tokens.join(' ')===w[0])tokens.reverse();
+ tokens=shuffleSaved(draft,w[0].split(' '),true);
  html='<p>'+w[1]+'</p><div id="formed" aria-live="polite"></div><div class="tokens">'+tokens.map((t,i)=>btn(t,'add:'+i,'token','id="t'+i+'"')).join('')+'</div>'+btn('Temizle','clear','link')
  }
- paint(topLine(s.n,(s.i+1)+' / '+s.list.length,'exit')+bar(s.i,s.list.length)+'<article><div class="tag">'+ic(['book','book','pen','sound','repeat','note'][k])+[ 'Ders 1','Ders 2','Sınav','Tekrar'][s.m]+' · '+skills[k]+'</div><h2>'+heading+'</h2><div id="answer">'+html+'</div><div id="feedback" role="status"></div><div id="go">'+btn('Kontrol et','check','primary','id="check" disabled')+btn('Bilmiyorum','skip','link')+'</div></article>');
+ paint(topLine(s.n,(index+1)+' / '+s.list.length,'exit')+bar(s.i,s.list.length)+'<article><div class="tag">'+ic(['book','book','pen','sound','repeat','note'][k])+[ 'Ders 1','Ders 2','Sınav','Tekrar'][s.m]+' · '+skills[k]+'</div><h2>'+heading+'</h2><div id="answer">'+html+'</div><div id="feedback" role="status"></div><div id="go">'+btn('Kontrol et','check','primary','id="check" disabled')+btn('Bilmiyorum','skip','link')+'</div></article>');
  if($('#input'))$('#input').oninput=e=>{ans=e.target.value;$('#check').disabled=!norm(ans)}
+ restoreAnswer(draft,k);
+ if(s.feedback){correct=s.feedback.ok;showFeedback(false);if(draft.y)window.scrollTo(0,draft.y)}
 }
 function selectPair(c,i){
  if(c===0){
@@ -173,11 +321,15 @@ function grade(skip){
  const rank=st.plan[id]?.rank||0;
  if(!st.plan[id]||st.plan[id].on<=day())st.plan[id]={on:day([1,3,7,14,30][Math.min(rank,4)]),rank:rank+1,q}
  }else{st.mistakes[id]=q;delete st.plan[id];s.wrong.push(q)}
- st.stats[k][0]+=+correct;st.stats[k][1]++;s.i++;st.run=s;save();stopAudio();chime(correct);
+ st.stats[k][0]+=+correct;st.stats[k][1]++;s.i++;s.feedback={ok:correct};st.run=s;checkpoint();stopAudio();chime(correct);
+ showFeedback(true)
+}
+function showFeedback(focus){
+ const s=session,q=question,k=q.k,pts=s.m===3?3:5;
  $('#answer').inert=true;
  const d=data[q.n],w=d.words[q.j],detail=k===4?model:k===1?model+' · '+d.words[3][1]+' '+d.words[4][1]:w.join(' · ');
  $('#feedback').innerHTML='<div class="result '+(correct?'yes':'no')+'"><b>'+(correct?'Doğru! +'+pts+' XP':'Tekrar listene eklendi')+'</b><div class="line"><span>'+detail+'</span>'+(k===4?'':soundBtn(q.n,k===1?4:q.j))+'</div>'+(!correct&&s.m!==2?'<p>'+d.rule+'</p>':'')+'</div>';
- $('#go').innerHTML=next(s.i===s.list.length?'Sonucu gör':'Devam','advance');$('#go button').focus({preventScroll:true});$('#go').scrollIntoView({block:'nearest'})
+ $('#go').innerHTML=next(s.i===s.list.length?'Sonucu gör':'Devam','advance');if(focus){$('#go button').focus({preventScroll:true});$('#go').scrollIntoView({block:'nearest'})}else if(!page.y)$('#go').scrollIntoView({block:'nearest'})
 }
 function finish(){
  const {n,m,list,ok,earned,wrong}=session;st.run=null;
@@ -197,16 +349,16 @@ function finish(){
  save();paint('<article class="celebrate">'+ic(success?'cup':'repeat',64)+'<h1>'+title+'</h1><h2>'+ok+' / '+list.length+' doğru · +'+(earned+bonus)+' XP</h2>'+extra+
  (wrong.length?'<details><summary>'+wrong.length+' sorunun yanıtını incele</summary>'+wrong.map(q=>'<p>'+skills[q.k]+' · '+solution(q,data)+'</p>').join('')+'</details>'+btn('Yanlışlarımı çalış','errors','link'):'')+next(label,action)+btn('Rotama dön','home','link')+'</article>');if(success)chime(true)
 }
-function resume(){session=st.run;if(!session)return home();if(session.i===session.list.length)finish();else ask()}
+function resume(){session=st.run;if(!session)return home();if(!session.feedback&&session.i===session.list.length)finish();else ask()}
 
 function writing(n){
  const b=band(n);
  const prompts=['Seçtiğin sözcüğü kullanarak kısa bir cümle yaz. İstersen örnekteki adı veya nesneyi değiştir.','Bir meslektaşına iki cümlelik bir not yaz. İsteğini belirt ve bir soru sor.','Bir meslektaşına 50–70 kelimelik e-posta yaz. Durumu, gerekçeni ve sonraki adımı belirt.','80–120 kelimelik bir yönetici notu yaz. İki seçenek sun, çekinceni açıkla ve birini gerekçelendir.'];
  const mini=['Bir ifadeyi değiştirerek yeniden söyle.','Kısa bir gerekçe ekle ve karşı tarafa bir soru sor.','Önce durumu açıkla, sonra nedenini ve sonucu söyle.','Önce itirazı özetle, ardından somut bir kanıt sun ve uygulanabilir bir alternatif öner.'];
  const stem=['Ich heiße … · Ich lerne …','Ich möchte …, weil … · Könnten Sie …?','Der Grund dafür ist … · Deshalb schlage ich vor, dass …','Ich verstehe Ihren Einwand. Allerdings … · Unter der Voraussetzung, dass …'];
- return '<details class="workshop"><summary>Serbest yazma ve konuşma desteği</summary><p>'+prompts[b]+'</p><textarea id="draft" spellcheck="true" lang="de" rows="5" placeholder="Almanca notun…" aria-label="Almanca çalışma notu"></textarea><p class="minor" id="wc">0 kelime · Taslak bu ekrandan çıkınca silinir.</p><h3>Cümleye nasıl başlarım?</h3><p lang="de">'+stem[b]+'</p><p>'+mini[b]+'</p><p class="minor">Notu yüksek sesle oku. Ardından metne bakmadan aynı fikri anlat. Serbest metin otomatik puanlanmaz.</p></details>'
+ return '<details class="workshop"><summary>Serbest yazma ve konuşma desteği</summary><p>'+prompts[b]+'</p><textarea id="draft" spellcheck="true" lang="de" rows="5" placeholder="Almanca notun…" aria-label="Almanca çalışma notu"></textarea><p class="minor" id="wc">0 kelime · Taslak bu tarayıcıda görev bitene kadar saklanır.</p><h3>Cümleye nasıl başlarım?</h3><p lang="de">'+stem[b]+'</p><p>'+mini[b]+'</p><p class="minor">Notu yüksek sesle oku. Ardından metne bakmadan aynı fikri anlat. Serbest metin otomatik puanlanmaz.</p></details>'
 }
-document.addEventListener('input',e=>{if(e.target.id==='draft')$('#wc').textContent=(e.target.value.trim().split(/\s+/).filter(Boolean).length)+' kelime · Taslak bu ekrandan çıkınca silinir.'});
+document.addEventListener('input',e=>{if(e.target.id==='draft')$('#wc').textContent=(e.target.value.trim().split(/\s+/).filter(Boolean).length)+' kelime · Taslak bu tarayıcıda görev bitene kadar saklanır.'});
 let rec,stream,clip,timer,recEpoch=0;
 function stopRecord(){
  recEpoch++;if(rec?.state==='recording')rec.stop();stream?.getTracks().forEach(t=>t.stop());stream=rec=null;clearTimeout(timer);
@@ -242,13 +394,13 @@ function talk(n,free=false){
  writing(n)+(n>5?btn('Takip sorusu al '+ic('chat'),'follow','link')+'<div id="follow"></div>':'')+
  btn(ic('mic')+' Sesimi kaydet','record','secondary','id="record"')+'<div id="replay"></div><p class="minor">Kayıt isteğe bağlıdır. Yalnızca bu ekranda dinlenir, sayfadan ayrılınca silinir. Mikrofon olmadan da sesli çalışabilirsin.</p>'+
  '<h3>Kendini değerlendir</h3>'+criteria.map((t,i)=>'<label><input type="checkbox" class="criterion">'+t+'</label>').join('')+
- '<p class="minor">İlk madde ve en az bir diğer maddeyi tamamla. Bu öz değerlendirme, otomatik telaffuz ölçümü değildir.</p>'+next(free?'Çalışmayı kaydet':'Kaydet ve sınava geç','spoken:'+n+':'+Number(free))+'</article>')
+ '<p class="minor">İlk madde ve en az bir diğer maddeyi tamamla. Bu öz değerlendirme, otomatik telaffuz ölçümü değildir.</p>'+next(free?'Çalışmayı kaydet':'Kaydet ve sınava geç','spoken:'+n+':'+Number(free))+'</article>');openText('talk',n,0,free)
 }
 function spoken(n,free){
  const boxes=[...document.querySelectorAll('.criterion')],score=boxes.filter(c=>c.checked).length;
  if(!boxes[0].checked||score<2)return toast('Önce sesli görevi yap ve en az iki ölçütü işaretle.');
  if(rec?.state==='recording')return toast('Önce kaydı bitirip dinle.');
- const p=st.progress[n]??={};if(!p.spoken)award(10);p.spoken=score;if(p.b)p.talk=true;save();stopRecord();home(band(n));if(!free&&p.talk)exam(n);else toast('Konuşma çalışman kaydedildi.')
+ clearPlace('talk',n,0);page=null;const p=st.progress[n]??={};if(!p.spoken)award(10);p.spoken=score;if(p.b)p.talk=true;save();stopRecord();home(band(n));if(!free&&p.talk)exam(n);else toast('Konuşma çalışman kaydedildi.')
 }
 function review(){
  const errors=misses(),dates=due(),total=Object.keys(st.plan).length;
@@ -279,6 +431,7 @@ async function restore(e){
  const validQ=q=>q&&Number.isInteger(q.n)&&data[q.n]&&Number.isInteger(q.k)&&skills[q.k]&&Number.isInteger(q.j)&&data[q.n].words[q.j];
  const num=v=>Number.isSafeInteger(v)&&v>=0;
  if(version!==1||!num(x.goal)||!x.goal||!x.progress||!Array.isArray(x.attempts)||x.stats.length!==6||!x.stats.every(t=>Array.isArray(t)&&t.length===2&&t.every(num))||!Object.values(x.days).every(num)||!Object.values(x.mistakes).every(validQ)||!Object.values(x.plan).every(p=>validQ(p.q)&&num(p.rank))||!x.attempts.every(a=>num(a.n)&&data[a.n]&&num(a.pct)&&/^\d{4}-\d\d-\d\d$/.test(a.date))||!Object.values(x.progress).every(p=>p&&(!p.spoken||num(p.spoken))&&(!p.pass||num(p.high)))||(x.run&&(!x.run.list.every(validQ)||!num(x.run.i)||!num(x.run.m)||!num(x.run.n)||!data[x.run.n]||!num(x.run.ok)||!num(x.run.earned)||!x.run.wrong.every(validQ))))throw Error();
+ if(!validPlaces(x))throw Error();
  imported=x;box('Yedeği yükle','<p>Bu tarayıcıdaki mevcut ilerlemenin yerini seçtiğin yedek alacak.</p>'+next('Yedeği kullan','confirm'))
  }catch{toast('Yedek okunamadı. Almanca Rotam dosyasını seç.')}
 }
@@ -287,8 +440,12 @@ function goals(){box('A1’den B2’ye',bands.map((t,i)=>'<h3>'+t+' · '+(i*20+1
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
  const [act,...args]=b.dataset.act.split(':'),[n,m,i]=args.map(Number);
+ if(stale&&act!=='reload')return showStale();
  switch(act){
- case 'home':home();break;
+ case 'home':if(page)checkpoint();home();break;
+ case 'open':openPlace(args[0]);break;
+ case 'pause':pauseNow();break;
+ case 'paused':paused();break;
  case 'review':review();break;
  case 'stats':stats();break;
  case 'goals':goals();break;
@@ -315,19 +472,20 @@ document.addEventListener('click',e=>{
  case 'pair':selectPair(n,m);break;
  case 'add':seq.push(n);form();break;
  case 'remove':seq.splice(n,1);form();break;
- case 'clear':if(question.k===4)ask();else{seq=[];form()}break;
+ case 'clear':if(question.k===4){session.draft={kind:'quiz',order:session.draft.order};ask()}else{seq=[];form()}break;
  case 'letter':{const a=$('#input');a.setRangeText(b.textContent,a.selectionStart,a.selectionEnd,'end');a.focus();a.dispatchEvent(new Event('input'));break}
  case 'check':grade(false);break;
  case 'skip':grade(true);break;
- case 'advance':resume();break;
+ case 'advance':if(session.feedback){delete session.feedback;delete session.draft;resume()}break;
  case 'errors':case 'due':{const list=act==='errors'?Object.values(st.mistakes):due().map(k=>st.plan[k].q);if(list.length)begin(list[0].n,3,mix(list).slice(0,10));break}
  case 'backup':backup();break;
  case 'confirm':st=imported;save();stats();break;
  case 'reload':location.reload();break
  }
+ if(['choice','pair','add','remove','letter','clear','follow'].includes(act))checkpoint()
 });
 document.addEventListener('keydown',e=>{if(!pop.open&&e.key==='Enter'&&!e.isComposing&&e.target.id==='input'){e.preventDefault();if(!$('#check').disabled)grade(false)}});
-window.addEventListener('pagehide',()=>{stopAudio();stopRecord()});
+window.addEventListener('pagehide',()=>{checkpoint();stopAudio();stopRecord()});
 Promise.all(['kurs.txt','campus.txt','times.json','bridges.txt'].map(url=>fetch(url).then(r=>{if(!r.ok)throw Error();return r.text()}))).then(([a,b,c,en])=>{
  bridges=en.trim().split('\n');
  data=parse(a,b);cuts=JSON.parse(c);home();if(!saving)toast('Kalıcı kayıt kapalı. İlerlemem bölümünden yedek alabilirsin.')

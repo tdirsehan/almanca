@@ -20,3 +20,7 @@ Klasörde `python3 -m http.server 8000` ile sunun. Mikrofon HTTPS veya localhost
 - [Nunito](https://fontsource.org/fonts/nunito) yazı tipi SIL OFL kapsamında, lisans dosyası depodadır.
 - [Piper Almanca Thorsten](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten/medium) ile sentezlenen sesler. Kaynak veri kümesi [Thorsten Voice](https://github.com/thorstenMueller/Thorsten-Voice) CC0. Zaman bilgileri times.json içindedir.
 - Berlin illüstrasyonu bu uygulama için yapay zekâ ile üretildi.
+
+## Ara verme
+
+Ders, konuşma, alıştırma, tekrar veya sınav ekranının üstündeki “Ara ver” düğmesine basın. Aynı cihaz ve tarayıcıda ana ekrandaki “Kaldığın yerden devam et” düğmesi son çalışmayı açar. Yarım kalan diğer derslere listeden erişebilirsiniz. Yazılı taslaklar, seçenek sırası, eşleştirmeler, işaretlenen ölçütler ve son geri bildirim de kaydedilir. Tarayıcı kaydının açık olması gerekir. Yedek, yarım kalan metinleri de içerir. Mikrofon kayıtları saklanmaz.
