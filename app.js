@@ -26,6 +26,7 @@ const storage='rotam.de.1';
 let bridges,data,cuts,active,chosen,session,question,ans='',matched=[],pair=-1,seq=[],tokens=[],correct=null,model='',saving=true,msgTimer;
 let st={progress:{},mistakes:{},stats:skills.map(()=>[0,0]),days:{},goal:30,mute:false,attempts:[],plan:{},run:null};
 try{Object.assign(st,JSON.parse(localStorage.getItem(storage)||'{}'))}catch{saving=false}
+if(st.run?.i===0)st.run=null;
 function save(){try{localStorage.setItem(storage,JSON.stringify(st))}catch{saving=false;toast('Tarayıcı kaydı kapalı. İlerlemem bölümünden yedek alabilirsin.')}}
 function toast(s){$('#toast').textContent=s;clearTimeout(msgTimer);msgTimer=setTimeout(()=>$('#toast').textContent='',3600)}
 const level=n=>st.progress[n]||{};
@@ -70,7 +71,7 @@ function home(b=band(Math.min(here(),79)),top=true){
  const earlier=Array.from(rows).slice(0,count-base);
  if(earlier.length>1){
  const det=document.createElement('details');det.innerHTML='<summary>Geçtiğim seviyeler ('+earlier.length+')</summary>';
- list.append(det);earlier.forEach(row=>det.append(row))
+ list.insertBefore(det,list.firstChild);earlier.forEach(row=>det.append(row))
  }
 }
 }
@@ -119,6 +120,8 @@ async function audio(n,j,slow,b){
  }catch{delete cache[file];b.classList.remove('playing');if(id===request)toast('Ses yüklenemedi. Bağlantını kontrol edip yeniden dene.')}
 }
 function begin(n,m,list){
+ if(st.run?.i===0)st.run=null;
+ if(st.run&&st.run.n===n&&st.run.m===m&&m<3)return resume();
  if(st.run)return box('Yarım kalan çalışma','<p>Yeni bir çalışmaya geçersen önceki oturum kapanır. Kazandığın puanlar korunur.</p>'+next('Devam et','resume')+btn('Öncekini kapat ve yeni çalışmaya başla','replace:'+n+':'+m,'link'));
  session={n,m,list:list||build(n,m),i:0,ok:0,earned:0,wrong:[]};st.run=session;save();ask()
 }
@@ -196,6 +199,14 @@ function finish(){
 }
 function resume(){session=st.run;if(!session)return home();if(session.i===session.list.length)finish();else ask()}
 
+function writing(n){
+ const b=band(n);
+ const prompts=['Seçtiğin sözcüğü kullanarak kısa bir cümle yaz. İstersen örnekteki adı veya nesneyi değiştir.','Bir meslektaşına iki cümlelik bir not yaz. İsteğini belirt ve bir soru sor.','Bir meslektaşına 50–70 kelimelik e-posta yaz. Durumu, gerekçeni ve sonraki adımı belirt.','80–120 kelimelik bir yönetici notu yaz. İki seçenek sun, çekinceni açıkla ve birini gerekçelendir.'];
+ const mini=['Bir ifadeyi değiştirerek yeniden söyle.','Kısa bir gerekçe ekle ve karşı tarafa bir soru sor.','Önce durumu açıkla, sonra nedenini ve sonucu söyle.','Önce itirazı özetle, ardından somut bir kanıt sun ve uygulanabilir bir alternatif öner.'];
+ const stem=['Ich heiße … · Ich lerne …','Ich möchte …, weil … · Könnten Sie …?','Der Grund dafür ist … · Deshalb schlage ich vor, dass …','Ich verstehe Ihren Einwand. Allerdings … · Unter der Voraussetzung, dass …'];
+ return '<details class="workshop"><summary>Serbest yazma ve konuşma desteği</summary><p>'+prompts[b]+'</p><textarea id="draft" spellcheck="true" lang="de" rows="5" placeholder="Almanca notun…" aria-label="Almanca çalışma notu"></textarea><p class="minor" id="wc">0 kelime · Taslak bu ekrandan çıkınca silinir.</p><h3>Cümleye nasıl başlarım?</h3><p lang="de">'+stem[b]+'</p><p>'+mini[b]+'</p><p class="minor">Notu yüksek sesle oku. Ardından metne bakmadan aynı fikri anlat. Serbest metin otomatik puanlanmaz.</p></details>'
+}
+document.addEventListener('input',e=>{if(e.target.id==='draft')$('#wc').textContent=(e.target.value.trim().split(/\s+/).filter(Boolean).length)+' kelime · Taslak bu ekrandan çıkınca silinir.'});
 let rec,stream,clip,timer,recEpoch=0;
 function stopRecord(){
  recEpoch++;if(rec?.state==='recording')rec.stop();stream?.getTracks().forEach(t=>t.stop());stream=rec=null;clearTimeout(timer);
@@ -228,7 +239,7 @@ function talk(n,free=false){
  active=n;const d=data[n],b=band(n),guide=['Her ifadeyi iki kez söyle.','30–45 saniye konuş.','60–90 saniye konuş.','İki ila üç dakika konuş.'][b];
  const criteria=['Görevi Almanca sesli yaptım.','Ana fikrimi anlaşılır biçimde söyledim.',b===0?'En az bir ifadeyi okumadan söyledim.':b===1?'Bir gerekçe ekledim.':b===2?'Bir takip sorusuna cevap verdim.':'İki seçeneği tartıp bir itirazı karşıladım.'];
  paint(topLine(n,'Konuşma')+'<article><div class="tag">'+ic('mic')+' Konuşma atölyesi</div><h2>'+d.title+'</h2><p>'+d.talk+' '+guide+'</p><div class="example">'+soundBtn(n,5)+'<div><b lang="de">'+d.words[5][0]+'</b><p>'+d.words[5][1]+'</p></div></div><p>'+d.task+'</p>'+
- (n>5?btn('Takip sorusu al '+ic('chat'),'follow','link')+'<div id="follow"></div>':'')+
+ writing(n)+(n>5?btn('Takip sorusu al '+ic('chat'),'follow','link')+'<div id="follow"></div>':'')+
  btn(ic('mic')+' Sesimi kaydet','record','secondary','id="record"')+'<div id="replay"></div><p class="minor">Kayıt isteğe bağlıdır. Yalnızca bu ekranda dinlenir, sayfadan ayrılınca silinir. Mikrofon olmadan da sesli çalışabilirsin.</p>'+
  '<h3>Kendini değerlendir</h3>'+criteria.map((t,i)=>'<label><input type="checkbox" class="criterion">'+t+'</label>').join('')+
  '<p class="minor">İlk madde ve en az bir diğer maddeyi tamamla. Bu öz değerlendirme, otomatik telaffuz ölçümü değildir.</p>'+next(free?'Çalışmayı kaydet':'Kaydet ve sınava geç','spoken:'+n+':'+Number(free))+'</article>')
@@ -267,7 +278,7 @@ async function restore(e){
  const {st:x,version}=JSON.parse(await f.text());
  const validQ=q=>q&&Number.isInteger(q.n)&&data[q.n]&&Number.isInteger(q.k)&&skills[q.k]&&Number.isInteger(q.j)&&data[q.n].words[q.j];
  const num=v=>Number.isSafeInteger(v)&&v>=0;
- if(version!==1||!num(x.goal)||!x.goal||!x.progress||x.stats.length!==6||!x.stats.every(t=>Array.isArray(t)&&t.length===2&&t.every(num))||!Object.values(x.days).every(num)||!Object.values(x.mistakes).every(validQ)||!Object.values(x.plan).every(p=>validQ(p.q)&&num(p.rank))||!x.attempts.every(a=>num(a.n)&&data[a.n]&&num(a.pct)&&/^\d{4}-\d\d-\d\d$/.test(a.date))||!Object.values(x.progress).every(p=>p&&(!p.spoken||num(p.spoken))&&(!p.pass||num(p.high)))||(x.run&&(!x.run.list.every(validQ)||!num(x.run.i)||!num(x.run.m)||!num(x.run.n)||!data[x.run.n]||!num(x.run.ok)||!num(x.run.earned)||!x.run.wrong.every(validQ))))throw Error();
+ if(version!==1||!num(x.goal)||!x.goal||!x.progress||!Array.isArray(x.attempts)||x.stats.length!==6||!x.stats.every(t=>Array.isArray(t)&&t.length===2&&t.every(num))||!Object.values(x.days).every(num)||!Object.values(x.mistakes).every(validQ)||!Object.values(x.plan).every(p=>validQ(p.q)&&num(p.rank))||!x.attempts.every(a=>num(a.n)&&data[a.n]&&num(a.pct)&&/^\d{4}-\d\d-\d\d$/.test(a.date))||!Object.values(x.progress).every(p=>p&&(!p.spoken||num(p.spoken))&&(!p.pass||num(p.high)))||(x.run&&(!x.run.list.every(validQ)||!num(x.run.i)||!num(x.run.m)||!num(x.run.n)||!data[x.run.n]||!num(x.run.ok)||!num(x.run.earned)||!x.run.wrong.every(validQ))))throw Error();
  imported=x;box('Yedeği yükle','<p>Bu tarayıcıdaki mevcut ilerlemenin yerini seçtiğin yedek alacak.</p>'+next('Yedeği kullan','confirm'))
  }catch{toast('Yedek okunamadı. Almanca Rotam dosyasını seç.')}
 }

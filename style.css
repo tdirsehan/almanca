@@ -74,3 +74,8 @@ label{display:flex;gap:10px;align-items:center;margin:10px 0;cursor:pointer}inpu
 }
 @media(max-width:365px){.counters{gap:5px}.brand{font-size:16px}.brand img{width:26px}.row{gap:8px;padding:12px}.hero:before{background-position:center,80% center}.hero h1{font-size:32px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.workshop{background:#f2f8f5;border-radius:16px;padding:15px}.workshop summary{font-size:16px}
+.workshop textarea{margin-top:10px}
+@media(max-width:850px){.layout>aside{order:-1;display:flex}.layout>aside .goal{display:block}.layout>aside .goal .week,.layout>aside .goal .ring,.layout>aside .goal .flex p{display:none}.layout>aside .goal{display:flex;align-items:center;justify-content:space-between;padding:10px 16px}.layout>aside .goal .flex{margin:0}.layout>aside .goal h3,.layout>aside .goal strong,.layout>aside .goal strong small{font-size:16px}.layout>aside .goal .line{gap:5px}.layout>aside .goal .round{height:28px;width:28px}.layout>aside .goal .round svg{width:15px}
+.layout:has(.route) aside{display:contents}.layout:has(.route) aside .goal{order:-1}.layout:has(.route){gap:16px}}
